@@ -10,43 +10,86 @@
 .ccard .cc-p{background:hsl(0 0% 98%)!important;border-radius:10px!important;padding:9px 12px!important;display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important}.ccard .cc-g{background:var(--bg)!important}.ccard .cc-n{border:2px solid var(--d)!important}.ccard .cc-gr{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))!important;gap:8px!important;min-width:0!important}
 .ccard .cc-tx{margin:0!important;padding:0!important;color:hsl(220 25% 15%)!important;text-align:justify!important;text-align-last:left!important;hyphens:auto!important;-webkit-hyphens:auto!important}.ccard .cc-li{padding-left:14px!important;text-indent:-10px!important}.ccard .cc-r{display:flex!important;justify-content:space-between!important;align-items:baseline!important;flex-wrap:wrap!important;gap:2px 12px!important;min-width:0!important}.ccard .cc-k{font-weight:700!important;color:hsl(220 25% 15%)!important;min-width:0!important}.ccard .cc-v{color:var(--d)!important;text-align:right!important;margin-left:auto!important;min-width:0!important}
 .ccard .cc-q{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}.ccard .cc-q+.cc-q{padding-top:8px!important;border-top:1px solid hsl(220 15% 88%)!important}.ccard .cc-qt{font-weight:600!important;color:hsl(220 25% 15%)!important;margin:0!important}.ccard .cc-bs,.ccard .cc-o{display:flex!important;flex-wrap:wrap!important;gap:6px!important;min-width:0!important}
-.ccard .cc-b{appearance:none!important;-webkit-appearance:none!important;background:#fff!important;color:var(--d)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 14px!important;font:inherit!important;font-weight:600!important;line-height:1.25!important;white-space:normal!important;cursor:pointer!important;margin:0!important;max-width:100%!important}.ccard .cc-b:hover:not(:disabled){background:var(--bg)!important}.ccard .cc-b:active:not(:disabled){background:var(--d)!important;color:#fff!important}.ccard .cc-b:disabled:not(.cc-on){cursor:default!important;opacity:.5!important}.ccard .cc-b.cc-on{background:var(--d)!important;color:#fff!important;cursor:default!important;opacity:1!important}
-.ccard .cc-i{appearance:none!important;-webkit-appearance:none!important;flex:1 1 140px!important;min-width:0!important;max-width:100%!important;background:#fff!important;color:hsl(220 25% 15%)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 10px!important;font:inherit!important;line-height:1.25!important;margin:0!important}.ccard .cc-i::placeholder{color:hsl(220 12% 45%)!important;opacity:1!important}.ccard .cc-i:disabled{opacity:.6!important;cursor:default!important}.ccard .cc-b:focus-visible,.ccard .cc-i:focus-visible{outline:2.5px solid var(--d)!important;outline-offset:2px!important}.ccard .cc-st{font-size:13px!important;font-weight:600!important;color:var(--d)!important;margin:0!important}`;
-  function makeQ(q, opts) {
-    const box = el('div', 'cc-q'), st = el('div', 'cc-st'), ctrls = [];
+.ccard .cc-b{appearance:none!important;-webkit-appearance:none!important;background:#fff!important;color:var(--d)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 14px!important;font:inherit!important;font-weight:600!important;line-height:1.25!important;white-space:normal!important;cursor:pointer!important;margin:0!important;max-width:100%!important}.ccard .cc-b:hover:not(:disabled):not(.cc-on){background:var(--bg)!important}.ccard .cc-b:active:not(:disabled){background:var(--d)!important;color:#fff!important}.ccard .cc-b:disabled{cursor:default!important;opacity:.5!important}.ccard .cc-b.cc-on{background:var(--d)!important;color:#fff!important}
+.ccard .cc-i{appearance:none!important;-webkit-appearance:none!important;flex:1 1 140px!important;min-width:0!important;max-width:100%!important;background:#fff!important;color:hsl(220 25% 15%)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 10px!important;font:inherit!important;line-height:1.25!important;margin:0!important}.ccard .cc-i::placeholder{color:hsl(220 12% 45%)!important;opacity:1!important}.ccard .cc-b:focus-visible,.ccard .cc-i:focus-visible{outline:2.5px solid var(--d)!important;outline-offset:2px!important}.ccard .cc-st{font-size:13px!important;font-weight:600!important;color:var(--d)!important;margin:0!important}.ccard .cc-m{background:var(--bg)!important;color:hsl(220 25% 15%)!important;border-radius:8px!important;padding:7px 10px!important;font-size:13px!important;white-space:pre-wrap!important;user-select:all!important;-webkit-user-select:all!important;min-width:0!important;margin:0!important}`;
+  function makeStatus() {
+    const st = el('div', 'cc-st'), box = el('div', 'cc-m');
     st.setAttribute('role', 'status');
-    box.append(el('div', 'cc-qt', q));
-    const send = (raw, btn) => {
-      const ans = raw.trim();
-      if (!ans) return void (st.textContent = 'Type your answer first.');
-      const msg = q + ' ' + ans;
+    const show = (msg, btn, skip) => {
+      const pre = skip ? `${skip} question${skip === 1 ? '' : 's'} left out. ` : '';
+      let ok = true;
       try { if (typeof window.sendPrompt !== 'function') throw 0; window.sendPrompt(msg); }
-      catch { return void (st.textContent = 'Please type this in the chat: ' + msg); }
-      btn.classList.add('cc-on'); btn.setAttribute('aria-pressed', 'true');
-      ctrls.forEach(c => { c.disabled = true; });
-      st.textContent = 'Sent: ' + ans;
+      catch { ok = false; }
+      st.textContent = pre + (ok ? "Passed to the chat. If it isn't in your message box or the chat, copy this:" : 'Please copy this into the chat:');
+      box.textContent = msg;
+      if (st.nextSibling !== box) st.after(box);
+      if (ok) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 2000); }
     };
+    return { st, show, warn: s => { st.textContent = s; box.remove(); } };
+  }
+  function makeQ(q, opts, multi) {
+    const box = el('div', 'cc-q'), inp = el('input', 'cc-i'), other = el('div', 'cc-o');
+    box.append(el('div', 'cc-qt', q));
+    inp.type = 'text'; inp.placeholder = 'Other: type your answer'; inp.setAttribute('aria-label', 'Other answer: ' + q);
+    if (!multi) {
+      const { st, show, warn } = makeStatus();
+      const send = (raw, btn) => {
+        const ans = raw.trim();
+        if (!ans) return warn('Type your answer first.');
+        show(q + ' ' + ans, btn, 0);
+      };
+      if (opts.length) {
+        const row = el('div', 'cc-bs');
+        opts.forEach(o => { const b = el('button', 'cc-b', o); b.type = 'button'; b.onclick = () => send(o, b); row.append(b); });
+        box.append(row);
+      }
+      const go = el('button', 'cc-b', 'Send');
+      go.type = 'button'; go.onclick = () => send(inp.value, go);
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!go.disabled) send(inp.value, go); } };
+      other.append(inp, go); box.append(other, st);
+      return { el: box };
+    }
+    let picked = '';
+    const btns = [], clear = () => { picked = ''; btns.forEach(b => { b.classList.remove('cc-on'); b.setAttribute('aria-pressed', 'false'); }); };
     if (opts.length) {
       const row = el('div', 'cc-bs');
-      opts.forEach(o => { const b = el('button', 'cc-b', o); b.type = 'button'; b.onclick = () => send(o, b); ctrls.push(b); row.append(b); });
+      opts.forEach(o => {
+        const b = el('button', 'cc-b', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => { const on = !b.classList.contains('cc-on'); clear(); if (on) { b.classList.add('cc-on'); b.setAttribute('aria-pressed', 'true'); picked = o; inp.value = ''; } };
+        btns.push(b); row.append(b);
+      });
       box.append(row);
     }
-    const other = el('div', 'cc-o'), inp = el('input', 'cc-i'), go = el('button', 'cc-b', 'Send');
-    inp.type = 'text'; inp.placeholder = 'Other: type your answer'; inp.setAttribute('aria-label', 'Other answer: ' + q);
-    go.type = 'button'; go.onclick = () => send(inp.value, go);
-    inp.onkeydown = e => { if (e.key === 'Enter' && !inp.disabled) { e.preventDefault(); send(inp.value, go); } };
-    ctrls.push(inp, go); other.append(inp, go); box.append(other, st);
-    return box;
+    inp.oninput = clear;
+    other.append(inp); box.append(other);
+    return { el: box, ans: () => picked || inp.value.trim() };
   }
   function makePanel(b) {
     const p = el('div', b.t === 'g' ? 'cc-p cc-g' : b.t === 'n' ? 'cc-p cc-n' : 'cc-p');
     if (b.col) paint(p, b.col);
     if (b.h) p.append(hd('cc-h', b.h, '3'));
-    for (const x of b.items) {
+    const multi = b.items.filter(x => x.t === 'q').length > 1;
+    const lastQ = multi ? b.items.map(x => x.t).lastIndexOf('q') : -1;
+    const qs = [];
+    b.items.forEach((x, i) => {
       if (x.t === 'r') { const r = el('div', 'cc-r'); r.append(el('span', 'cc-k', x.k), el('span', 'cc-v', x.v)); p.append(r); }
-      else if (x.t === 'q') p.append(makeQ(x.q, x.opts));
-      else p.append(el('p', x.t === 'b' ? 'cc-tx cc-li' : 'cc-tx', x.t === 'b' ? '\u2022 ' + x.s : x.s));
-    }
+      else if (x.t === 'q') {
+        const q = makeQ(x.q, x.opts, multi);
+        p.append(q.el);
+        if (multi) qs.push({ q: x.q, ans: q.ans });
+        if (i === lastQ) {
+          const { st, show, warn } = makeStatus(), row = el('div', 'cc-bs'), go = el('button', 'cc-b', 'Send all answers');
+          go.type = 'button';
+          go.onclick = () => {
+            const lines = [];
+            qs.forEach(item => { const a = item.ans(); if (a) lines.push(item.q + ' ' + a); });
+            if (!lines.length) return warn('Choose or type an answer first.');
+            show(lines.join('\n'), go, qs.length - lines.length);
+          };
+          row.append(go); p.append(row, st);
+        }
+      } else p.append(el('p', x.t === 'b' ? 'cc-tx cc-li' : 'cc-tx', x.t === 'b' ? '\u2022 ' + x.s : x.s));
+    });
     return p;
   }
   function render(ta) {
