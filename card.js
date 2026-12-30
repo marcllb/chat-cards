@@ -11,21 +11,27 @@
 .ccard .cc-tx{margin:0!important;padding:0!important;color:hsl(220 25% 15%)!important;text-align:justify!important;text-align-last:left!important;hyphens:auto!important;-webkit-hyphens:auto!important}.ccard .cc-li{padding-left:14px!important;text-indent:-10px!important}.ccard .cc-r{display:flex!important;justify-content:space-between!important;align-items:baseline!important;flex-wrap:wrap!important;gap:2px 12px!important;min-width:0!important}.ccard .cc-k{font-weight:700!important;color:hsl(220 25% 15%)!important;min-width:0!important}.ccard .cc-v{color:var(--d)!important;text-align:right!important;margin-left:auto!important;min-width:0!important}
 .ccard .cc-q{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}.ccard .cc-q+.cc-q{padding-top:8px!important;border-top:1px solid hsl(220 15% 88%)!important}.ccard .cc-qt{font-weight:600!important;color:hsl(220 25% 15%)!important;margin:0!important}.ccard .cc-bs,.ccard .cc-o{display:flex!important;flex-wrap:wrap!important;gap:6px!important;min-width:0!important}
 .ccard .cc-b{appearance:none!important;-webkit-appearance:none!important;background:#fff!important;color:var(--d)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 14px!important;font:inherit!important;font-weight:600!important;line-height:1.25!important;white-space:normal!important;cursor:pointer!important;margin:0!important;max-width:100%!important}.ccard .cc-b:hover:not(:disabled):not(.cc-on){background:var(--bg)!important}.ccard .cc-b:active:not(:disabled){background:var(--d)!important;color:#fff!important}.ccard .cc-b:disabled{cursor:default!important;opacity:.5!important}.ccard .cc-b.cc-on{background:var(--d)!important;color:#fff!important}
-.ccard .cc-i{appearance:none!important;-webkit-appearance:none!important;flex:1 1 140px!important;min-width:0!important;max-width:100%!important;background:#fff!important;color:hsl(220 25% 15%)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 10px!important;font:inherit!important;line-height:1.25!important;margin:0!important}.ccard .cc-i::placeholder{color:hsl(220 12% 45%)!important;opacity:1!important}.ccard .cc-b:focus-visible,.ccard .cc-i:focus-visible{outline:2.5px solid var(--d)!important;outline-offset:2px!important}.ccard .cc-st{font-size:13px!important;font-weight:600!important;color:var(--d)!important;margin:0!important}.ccard .cc-m{background:var(--bg)!important;color:hsl(220 25% 15%)!important;border-radius:8px!important;padding:7px 10px!important;font-size:13px!important;white-space:pre-wrap!important;user-select:all!important;-webkit-user-select:all!important;min-width:0!important;margin:0!important}`;
+.ccard .cc-i{appearance:none!important;-webkit-appearance:none!important;flex:1 1 140px!important;min-width:0!important;max-width:100%!important;background:#fff!important;color:hsl(220 25% 15%)!important;border:1.5px solid var(--d)!important;border-radius:9px!important;padding:7px 10px!important;font:inherit!important;line-height:1.25!important;margin:0!important}.ccard .cc-i::placeholder{color:hsl(220 12% 45%)!important;opacity:1!important}.ccard .cc-b:focus-visible,.ccard .cc-i:focus-visible{outline:2.5px solid var(--d)!important;outline-offset:2px!important}.ccard .cc-st{font-size:13px!important;font-weight:600!important;color:var(--d)!important;margin:0!important}.ccard .cc-m{flex:1 1 140px!important;background:var(--bg)!important;color:hsl(220 25% 15%)!important;border-radius:8px!important;padding:7px 10px!important;font-size:13px!important;white-space:pre-wrap!important;user-select:all!important;-webkit-user-select:all!important;min-width:0!important;margin:0!important}`;
   function makeStatus() {
-    const st = el('div', 'cc-st'), box = el('div', 'cc-m');
+    const st = el('div', 'cc-st'), box = el('div', 'cc-m'), cp = el('button', 'cc-b', 'Copy'), out = el('div', 'cc-o');
+    out.append(box, cp); cp.type = 'button';
+    cp.onclick = () => {
+      getSelection().selectAllChildren(box);
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      cp.textContent = ok ? 'Copied' : 'Now press Ctrl + C';
+    };
     st.setAttribute('role', 'status');
     const show = (msg, btn, skip) => {
       const pre = skip ? `${skip} question${skip === 1 ? '' : 's'} left out. ` : '';
       let ok = true;
       try { if (typeof window.sendPrompt !== 'function') throw 0; window.sendPrompt(msg); }
       catch { ok = false; }
-      st.textContent = pre + (ok ? "Passed to the chat. If it isn't in your message box or the chat, copy this:" : 'Please copy this into the chat:');
-      box.textContent = msg;
-      if (st.nextSibling !== box) st.after(box);
+      st.textContent = pre + (ok ? "Passed to the chat. The app takes one card at a time. If this isn't in your message box, send what is there first, then press the button here again, or copy this:" : 'Please copy this into the chat:');
+      box.textContent = msg; cp.textContent = 'Copy';
+      if (st.nextSibling !== out) st.after(out);
       if (ok) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 2000); }
     };
-    return { st, show, warn: s => { st.textContent = s; box.remove(); } };
+    return { st, show, warn: s => { st.textContent = s; out.remove(); } };
   }
   function makeQ(q, opts, multi) {
     const box = el('div', 'cc-q'), inp = el('input', 'cc-i'), other = el('div', 'cc-o');
