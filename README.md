@@ -10,7 +10,7 @@ A paragraph.
 - Build | passing
 - A bullet
 ? Deploy now? | Yes | Wait
-</textarea><script src="https://cdn.jsdelivr.net/gh/marcllb/chat-cards@1.0.0/card.js"></script>
+</textarea><script src="https://cdn.jsdelivr.net/gh/marcllb/chat-cards@e70dab5d55ccc1906fb602d6f611f3dce78d787e/card.js"></script>
 ```
 
 Colours: `blue` (default), `grey`, `pink`, `red`, `purple`, `green`.
@@ -29,4 +29,4 @@ The "Needs you" section is always last. Questions go there by themselves, `# Nee
 
 An answer calls `window.sendPrompt(question + ' ' + answer)`. All content is shown as plain text. Escape `</textarea` if the text comes from someone else.
 
-Pin a version tag in the address (`@1.0.0`), as above.
+Pin a commit in the address, as above, so a later change never alters old cards.
