@@ -10,7 +10,7 @@ A paragraph.
 - Build | passing
 - A bullet
 ? Deploy now? | Yes | Wait
-</textarea><script src="https://cdn.jsdelivr.net/gh/marcllb/chat-cards@e70dab5d55ccc1906fb602d6f611f3dce78d787e/card.js"></script>
+</textarea><script src="https://cdn.jsdelivr.net/gh/marcllb/chat-cards@9d74207c96275ebcd51047a358867cd8b7bb84c4/card.js"></script>
 ```
 
 Colours: `blue` (default), `grey`, `pink`, `red`, `purple`, `green`.
@@ -27,6 +27,6 @@ Colours: `blue` (default), `grey`, `pink`, `red`, `purple`, `green`.
 
 The "Needs you" section is always last. Questions go there by themselves, `# Needs you` adds text to it, and without either it says "Nothing."
 
-An answer calls `window.sendPrompt(question + ' ' + answer)`. All content is shown as plain text. Escape `</textarea` if the text comes from someone else.
+With one question, an answer calls `window.sendPrompt(question + ' ' + answer)` at once. With several, "Send all answers" passes them in one call, one line each. The card then shows the text to copy, because it can't know whether it arrived. All content is shown as plain text. Escape `</textarea` if the text comes from someone else.
 
 Pin a commit in the address, as above, so a later change never alters old cards.
